@@ -17,6 +17,9 @@ import com.bumptech.glide.Glide
 import io.shiftai.travelsmart.R
 import io.shiftai.travelsmart.adaptors.HomeViewPagerAdaptor
 import io.shiftai.travelsmart.databinding.FragmentPlanDetailsBinding
+import io.shiftai.travelsmart.data.Plan
+import io.shiftai.travelsmart.util.PdfSaver
+import io.shiftai.travelsmart.util.sendBookingRequest
 import io.shiftai.travelsmart.util.showBottomNavigationView
 import java.io.File
 import java.io.FileOutputStream
@@ -44,7 +47,7 @@ class PlanDetailsFragment : Fragment(R.layout.fragment_plan_details) {
         binding.apply {
             budget.text = "Rs. ${plan.formattedBudget()}"
             planTitle.text = plan.planTitle
-            Glide.with(this@PlanDetailsFragment).load(plan.images[1]).into(imgPlan)
+            Glide.with(this@PlanDetailsFragment).load(plan.coverImage()).into(imgPlan)
             daysNum.text = "${plan.formattedNumOfDays()} Days"
             reviewTxt.text = "${plan.formattedReview()} out of 5"
             planDesc.text = plan.planDesc
@@ -60,12 +63,13 @@ class PlanDetailsFragment : Fragment(R.layout.fragment_plan_details) {
         }
 
         binding.download.setOnClickListener {
-            generateAndPrintPDF()
+            generateAndPrintPDF(plan)
         }
 
         binding.book.setOnClickListener {
-            Toast.makeText(requireContext(), "Booking Details Are Send To The Agent", Toast.LENGTH_SHORT).show()
-            findNavController().navigate(R.id.action_planDetailsFragment_to_homeFragment)
+            sendBookingRequest(plan) {
+                findNavController().navigate(R.id.action_planDetailsFragment_to_homeFragment)
+            }
         }
 
         val fragments = listOf(
@@ -76,44 +80,18 @@ class PlanDetailsFragment : Fragment(R.layout.fragment_plan_details) {
         binding.viewpagerDays.adapter = adapter
     }
 
-    fun generateAndPrintPDF() {
+    /** Saves the screen as shown as a one-page PDF. */
+    fun generateAndPrintPDF(plan: Plan) {
+        val view = binding.root
         val document = PdfDocument()
+        val pageInfo = PdfDocument.PageInfo.Builder(view.width, view.height, 1).create()
+        val page = document.startPage(pageInfo)
+        view.draw(page.canvas)
+        document.finishPage(page)
 
-        val viewHeight = binding.root.height
-        val pageSize = PointF(binding.root.width.toFloat(), viewHeight.toFloat())
-
-        val pageCount = (viewHeight / pageSize.y).toInt() + 1
-        var pageIndex = 0
-        var yPosition = 0f
-
-        while (pageIndex < pageCount) {
-            val pageInfo = PdfDocument.PageInfo.Builder(pageSize.x.toInt(), pageSize.y.toInt(), pageIndex).create()
-            val page = document.startPage(pageInfo)
-            val canvas: Canvas = page.canvas
-            val paint = Paint()
-
-            canvas.translate(0f, -yPosition)
-
-            binding.root.draw(canvas)
-
-            document.finishPage(page)
-
-            yPosition += pageSize.y
-            pageIndex++
-        }
-
-        val directoryPath = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
-        val filePath = File(directoryPath, "plan_details.pdf")
-
-        try {
-            val outputStream = FileOutputStream(filePath)
-            document.writeTo(outputStream)
-            Toast.makeText(requireContext(), "PDF Generated and Saved", Toast.LENGTH_SHORT).show()
-        } catch (e: IOException) {
-            e.printStackTrace()
-            Toast.makeText(requireContext(), "Error generating PDF", Toast.LENGTH_SHORT).show()
-        }
-
+        val savedTo = PdfSaver.save(requireContext(), document, plan.planTitle.ifBlank { "plan" } + " details.pdf")
         document.close()
+        val message = if (savedTo != null) "PDF saved to $savedTo" else "Could not save the PDF"
+        Toast.makeText(requireContext(), message, Toast.LENGTH_LONG).show()
     }
 }

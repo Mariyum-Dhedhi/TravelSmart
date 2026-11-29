@@ -20,6 +20,7 @@ import com.bumptech.glide.request.target.CustomTarget
 import io.shiftai.travelsmart.R
 import io.shiftai.travelsmart.data.Plan
 import io.shiftai.travelsmart.databinding.FragmentPlanBinding
+import io.shiftai.travelsmart.util.PdfSaver
 import io.shiftai.travelsmart.util.hideBottomNavigationView
 import java.io.File
 import java.io.FileOutputStream
@@ -47,7 +48,7 @@ class PlanFragment : Fragment(R.layout.fragment_plan) {
         binding.apply {
             destination.text = plan.destination
             planTitle.text = plan.planTitle
-            Glide.with(this@PlanFragment).load(plan.images[1]).into(imgPlan)
+            Glide.with(this@PlanFragment).load(plan.coverImage()).into(imgPlan)
             description.text = plan.planDesc
         }
 
@@ -118,20 +119,10 @@ class PlanFragment : Fragment(R.layout.fragment_plan) {
 
         document.finishPage(page)
 
-        // Save the PDF to external storage
-        val directoryPath = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS)
-        val filePath = File(directoryPath, "plan.pdf")
-
-        try {
-            val outputStream = FileOutputStream(filePath)
-            document.writeTo(outputStream)
-            Toast.makeText(context, "PDF Generated and Saved", Toast.LENGTH_SHORT).show()
-        } catch (e: IOException) {
-            e.printStackTrace()
-            Toast.makeText(context, "Error generating PDF", Toast.LENGTH_SHORT).show()
-        }
-
+        val savedTo = PdfSaver.save(context, document, plan.planTitle.ifBlank { "plan" } + ".pdf")
         document.close()
+        val message = if (savedTo != null) "PDF saved to $savedTo" else "Could not save the PDF"
+        Toast.makeText(context, message, Toast.LENGTH_LONG).show()
     }
 
     private fun drawMultiLineText(text: String, canvas: Canvas, x: Float, y: Float, paint: Paint): Float {

@@ -20,7 +20,11 @@ import javax.inject.Singleton
 @HiltViewModel
 class DayViewModel @Inject constructor(
     private val fireStore: FirebaseFirestore,
+    savedStateHandle: SavedStateHandle,
 ) : ViewModel() {
+
+    // PlanPagerFragment's arguments hold the plan whose days to show
+    private val planId: String? = savedStateHandle.get<Plan>("plan")?.id
 
     private val _days = MutableStateFlow<Resource<List<Day>>>(Resource.Unspecified())
     val day = _days.asStateFlow()
@@ -30,11 +34,15 @@ class DayViewModel @Inject constructor(
     }
 
     private fun fetchPlans() {
+        if (planId.isNullOrEmpty() || planId == "0") {
+            _days.value = Resource.Error("This plan has no day-by-day schedule")
+            return
+        }
         viewModelScope.launch {
             _days.emit(Resource.Loading())
         }
         fireStore.collection("agentPlans")
-            .document("wmTKEWcj1rIsnzc6gElw")
+            .document(planId)
             .collection("daysList")
             .orderBy("num", Query.Direction.ASCENDING)
             .get()

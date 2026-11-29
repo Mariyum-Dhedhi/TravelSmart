@@ -38,7 +38,7 @@ class FilterViewModel @Inject constructor(
                 fireStore.collection("agentPlans")
                     .get()
                     .addOnSuccessListener {
-                        val plans = it.toObjects(Plan::class.java)
+                        val plans = it.documents.mapNotNull { doc -> doc.toObject(Plan::class.java)?.copy(id = doc.id) }
                         viewModelScope.launch {
                             _plans.emit(Resource.Success(plans))
                         }
@@ -53,7 +53,7 @@ class FilterViewModel @Inject constructor(
                     .orderBy("dateAdded", Query.Direction.DESCENDING)
                     .get()
                     .addOnSuccessListener {
-                        val plans = it.toObjects(Plan::class.java)
+                        val plans = it.documents.mapNotNull { doc -> doc.toObject(Plan::class.java)?.copy(id = doc.id) }
                         viewModelScope.launch {
                             _plans.emit(Resource.Success(plans))
                         }
@@ -68,7 +68,7 @@ class FilterViewModel @Inject constructor(
                     .orderBy("review", Query.Direction.DESCENDING)
                     .get()
                     .addOnSuccessListener {
-                        val plans = it.toObjects(Plan::class.java)
+                        val plans = it.documents.mapNotNull { doc -> doc.toObject(Plan::class.java)?.copy(id = doc.id) }
                         viewModelScope.launch {
                             _plans.emit(Resource.Success(plans))
                         }

@@ -13,6 +13,7 @@ import io.shiftai.travelsmart.R
 import io.shiftai.travelsmart.adaptors.HomeViewPagerAdaptor
 import io.shiftai.travelsmart.databinding.FragmentDayDetailsBinding
 import io.shiftai.travelsmart.databinding.FragmentPlanDetailsBinding
+import io.shiftai.travelsmart.util.sendBookingRequest
 import io.shiftai.travelsmart.util.showBottomNavigationView
 
 class DayDetailsFragment : Fragment(R.layout.fragment_day_details) {
@@ -38,7 +39,7 @@ class DayDetailsFragment : Fragment(R.layout.fragment_day_details) {
         binding.apply {
             budget.text = "Rs. ${plan.formattedBudget()}"
             planTitle.text = plan.planTitle
-            Glide.with(this@DayDetailsFragment).load(plan.images[1]).into(imgPlan)
+            Glide.with(this@DayDetailsFragment).load(plan.coverImage()).into(imgPlan)
             daysNum.text = "${plan.formattedNumOfDays()} Days"
             reviewTxt.text = "${plan.formattedReview()} out of 5"
             planDesc.text = day.desc
@@ -53,8 +54,9 @@ class DayDetailsFragment : Fragment(R.layout.fragment_day_details) {
         }
 
         binding.book.setOnClickListener {
-            Toast.makeText(requireContext(), "Booking Details Are Send To The Agent", Toast.LENGTH_SHORT).show()
-            findNavController().navigate(R.id.action_dayDetailsFragment_to_homeFragment)
+            sendBookingRequest(plan) {
+                findNavController().navigate(R.id.action_dayDetailsFragment_to_homeFragment)
+            }
         }
 
     }

@@ -26,6 +26,9 @@ data class Plan(
         return "%.1f".format(review)
     }
 
+    /** The plan's main image: the second one when there are several (as before), otherwise the first. */
+    fun coverImage(): String? = images.getOrNull(1) ?: images.firstOrNull()
+
     fun formattedBudget(): String {
         return "%.0f".format(budget)
     }

@@ -19,6 +19,12 @@ android {
         versionName "1.0"
 
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+
+        // OpenWeatherMap key from local.properties (not committed): OPENWEATHER_API_KEY=your_key
+        def localProps = new Properties()
+        def localFile = rootProject.file("local.properties")
+        if (localFile.exists()) localFile.withInputStream { localProps.load(it) }
+        buildConfigField "String", "OPENWEATHER_API_KEY", "\"${localProps.getProperty("OPENWEATHER_API_KEY", "")}\""
     }
 
     buildTypes {
@@ -58,8 +64,6 @@ dependencies {
     implementation "androidx.navigation:navigation-fragment-ktx:$nav_version"
     implementation "androidx.navigation:navigation-ui-ktx:$nav_version"
 
-    //loading button
-    implementation 'br.com.simplepass:loading-button-android:2.2.0'
 
     //Glide
     implementation 'com.github.bumptech.glide:glide:4.13.0'
@@ -67,11 +71,7 @@ dependencies {
     //circular image
     implementation 'de.hdodenhof:circleimageview:3.1.0'
 
-    //viewpager2 indicatior
-    implementation 'io.github.vejei.viewpagerindicator:viewpagerindicator:1.0.0-alpha.1'
 
-    //stepView
-    implementation 'com.shuhart.stepview:stepview:1.5.1'
 
     //Android Ktx
     implementation 'androidx.navigation:navigation-fragment-ktx:2.4.2'

@@ -34,6 +34,12 @@
         <action
             android:id="@+id/action_myTripsFragment_to_homeFragment"
             app:destination="@id/homeFragment" />
+        <action
+            android:id="@+id/action_myTripsFragment_to_genDayDetailsFragment"
+            app:destination="@id/genDayDetailsFragment" />
+        <action
+            android:id="@+id/action_myTripsFragment_to_datesFragment"
+            app:destination="@id/datesFragment" />
     </fragment>
     <fragment
         android:id="@+id/profileFragment"
@@ -227,5 +233,9 @@
         <argument
             android:name="plan"
             app:argType="io.shiftai.travelsmart.data.CustomPlan" />
+        <action
+            android:id="@+id/action_genDayDetailsFragment_to_myTripsFragment"
+            app:destination="@id/myTripsFragment"
+            app:popUpTo="@id/homeFragment" />
     </fragment>
 </navigation>

@@ -116,7 +116,7 @@
         app:layout_constraintVertical_bias="0.05"
         android:textColor="#262E36"/>
 
-    <br.com.simplepass.loadingbutton.customViews.CircularProgressButton
+    <io.shiftai.travelsmart.util.LoadingButton
         android:id="@+id/b_sign_in"
         android:layout_width="340dp"
         android:layout_height="50dp"

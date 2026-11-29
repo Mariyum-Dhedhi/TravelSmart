@@ -231,6 +231,7 @@
                 android:background="@drawable/bg_green_c">
 
                 <TextView
+                    android:id="@+id/activities"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginLeft="20dp"
@@ -261,7 +262,7 @@
         android:background="@drawable/bg_dark_green_c"
         android:backgroundTint="@color/dark_green"
         android:fontFamily="@font/manrope_bold"
-        android:text="Finalze Trip"
+        android:text="Generate trip"
         android:textAllCaps="false"
         android:textColor="@color/white"
         android:textSize="16sp"

@@ -19,6 +19,7 @@ import com.android.volley.RequestQueue
 import com.android.volley.Response
 import com.android.volley.toolbox.StringRequest
 import com.android.volley.toolbox.Volley
+import io.shiftai.travelsmart.BuildConfig
 import io.shiftai.travelsmart.R
 import io.shiftai.travelsmart.data.Plan
 import io.shiftai.travelsmart.databinding.FragmentExploreBinding
@@ -27,14 +28,18 @@ import io.shiftai.travelsmart.util.hideBottomNavigationView
 import io.shiftai.travelsmart.util.verticalGradientText
 import org.json.JSONException
 import org.json.JSONObject
+import java.net.URLEncoder
 import java.text.DecimalFormat
 
 class WeatherFragment : Fragment() {
+    private companion object {
+        const val COUNTRY = "PK"
+    }
+
     private lateinit var binding: FragmentWeatherBinding
     private lateinit var df: DecimalFormat
     private val args by navArgs<WeatherFragmentArgs>()
     private val url = "https://api.openweathermap.org/data/2.5/weather"
-    private val appid = "e53301e27efa0b66d05045d91b2742d3"
 
     override fun onCreateView(
         inflater: LayoutInflater, container: ViewGroup?,
@@ -60,54 +65,57 @@ class WeatherFragment : Fragment() {
     }
 
     private fun getWeatherDetails(plan: Plan) {
-        val city = plan.destination
-        val country = "PK"
+        val city = plan.destination.trim()
         if (city.isEmpty()) {
-            binding.tvResult.text = "City field can not be empty!"
-        } else {
-            val tempUrl = "$url?q=$city&appid=$appid"
-            val stringRequest = StringRequest(
-                Request.Method.POST, tempUrl,
-                Response.Listener { response ->
-                    var output = ""
-                    try {
-                        val jsonResponse = JSONObject(response)
-                        val jsonArray = jsonResponse.getJSONArray("weather")
-                        val jsonObjectWeather = jsonArray.getJSONObject(0)
-                        val description = jsonObjectWeather.getString("description")
-                        val jsonObjectMain = jsonResponse.getJSONObject("main")
-                        val temp = jsonObjectMain.getDouble("temp") - 273.15
-                        val feelsLike = jsonObjectMain.getDouble("feels_like") - 273.15
-                        val pressure = jsonObjectMain.getInt("pressure")
-                        val humidity = jsonObjectMain.getInt("humidity")
-                        val jsonObjectWind = jsonResponse.getJSONObject("wind")
-                        val wind = jsonObjectWind.getString("speed")
-                        val jsonObjectClouds = jsonResponse.getJSONObject("clouds")
-                        val clouds = jsonObjectClouds.getString("all")
-                        val jsonObjectSys = jsonResponse.getJSONObject("sys")
-                        val countryName = jsonObjectSys.getString("country")
-                        val cityName = jsonResponse.getString("name")
-                        binding.tvResult.setTextColor(Color.WHITE)
-                        output += "Current weather of $cityName ($countryName)"
-                        output += "\n Temp: ${df.format(temp)} °C"
-                        output += "\n Feels Like: ${df.format(feelsLike)} °C"
-                        output += "\n Humidity: $humidity%"
-                        output += "\n Description: $description"
-                        output += "\n Wind Speed: $wind m/s (meters per second)"
-                        output += "\n Cloudiness: $clouds%"
-                        output += "\n Pressure: $pressure hPa"
-                        binding.tvResult.text = output
-                    } catch (e: JSONException) {
-                        e.printStackTrace()
-                    }
-                },
-                Response.ErrorListener { error ->
-                    Toast.makeText(requireContext(), error.toString().trim(), Toast.LENGTH_SHORT).show()
-                }
-            )
-            val requestQueue: RequestQueue = Volley.newRequestQueue(requireContext())
-            requestQueue.add(stringRequest)
+            binding.tvResult.text = "This plan has no destination to show the weather for."
+            return
         }
+        if (BuildConfig.OPENWEATHER_API_KEY.isEmpty()) {
+            binding.tvResult.text = "Weather is not set up: add OPENWEATHER_API_KEY to local.properties."
+            return
+        }
+        binding.tvResult.text = "Loading the weather for $city…"
+
+        val query = URLEncoder.encode("$city,$COUNTRY", "UTF-8")
+        val requestUrl = "$url?q=$query&units=metric&appid=${BuildConfig.OPENWEATHER_API_KEY}"
+        val stringRequest = StringRequest(
+            Request.Method.GET, requestUrl,
+            { response ->
+                if (!isAdded) return@StringRequest
+                try {
+                    val json = JSONObject(response)
+                    val description = json.getJSONArray("weather").getJSONObject(0).getString("description")
+                    val main = json.getJSONObject("main")
+                    val wind = json.getJSONObject("wind").getDouble("speed")
+                    val clouds = json.getJSONObject("clouds").getInt("all")
+                    val cityName = json.getString("name")
+                    val countryName = json.getJSONObject("sys").getString("country")
+                    binding.tvResult.setTextColor(Color.WHITE)
+                    binding.tvResult.text = buildString {
+                        append("Current weather of $cityName ($countryName)")
+                        append("\n Temp: ${df.format(main.getDouble("temp"))} °C")
+                        append("\n Feels Like: ${df.format(main.getDouble("feels_like"))} °C")
+                        append("\n Humidity: ${main.getInt("humidity")}%")
+                        append("\n Description: $description")
+                        append("\n Wind Speed: $wind m/s")
+                        append("\n Cloudiness: $clouds%")
+                        append("\n Pressure: ${main.getInt("pressure")} hPa")
+                    }
+                } catch (e: JSONException) {
+                    binding.tvResult.text = "Could not read the weather data."
+                }
+            },
+            { error ->
+                if (!isAdded) return@StringRequest
+                val status = error.networkResponse?.statusCode
+                binding.tvResult.text = when (status) {
+                    404 -> "No weather found for $city."
+                    401 -> "The weather API key is not valid."
+                    else -> "Could not load the weather. Check your internet connection."
+                }
+            }
+        )
+        Volley.newRequestQueue(requireContext()).add(stringRequest)
     }
 
     override fun onResume() {

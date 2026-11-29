@@ -71,6 +71,7 @@
                         app:layout_constraintTop_toTopOf="parent">
 
                         <CheckBox
+                            android:id="@+id/checkFood"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="5dp"
@@ -110,6 +111,7 @@
                         app:layout_constraintTop_toTopOf="parent">
 
                         <CheckBox
+                            android:id="@+id/checkNature"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="5dp"
@@ -154,6 +156,7 @@
                     app:layout_constraintTop_toTopOf="parent">
 
                     <CheckBox
+                            android:id="@+id/checkCulture"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="5dp"
@@ -192,6 +195,7 @@
                     app:layout_constraintTop_toTopOf="parent">
 
                     <CheckBox
+                            android:id="@+id/checkBeach"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="5dp"
@@ -236,6 +240,7 @@
                         app:layout_constraintTop_toTopOf="parent">
 
                         <CheckBox
+                            android:id="@+id/checkAdventure"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="5dp"
@@ -274,6 +279,7 @@
                         app:layout_constraintTop_toTopOf="parent">
 
                         <CheckBox
+                            android:id="@+id/checkLuxury"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="5dp"
@@ -312,6 +318,7 @@
                     android:orientation="vertical">
 
                     <CheckBox
+                            android:id="@+id/checkShopping"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="5dp"
@@ -357,6 +364,7 @@
                         app:layout_constraintTop_toTopOf="parent">
 
                         <CheckBox
+                            android:id="@+id/checkArt"
                             android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:layout_marginTop="5dp"
